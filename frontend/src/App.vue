@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
-import { LayoutDashboard, ShieldCheck, Menu } from 'lucide-vue-next'
+import { Link2, ShieldCheck, Menu } from 'lucide-vue-next'
 
 const isOnline = ref(navigator.onLine)
 const menuOpen = ref(false)
@@ -21,7 +21,7 @@ onUnmounted(() => {
 
 // Add nav items here once the system is known
 const navItems = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/', label: 'Shorten URL', icon: Link2 },
 ]
 </script>
 
@@ -56,7 +56,7 @@ const navItems = [
 
     <main class="flex-1 min-w-0">
       <div v-if="!isOnline" class="bg-amber-100 text-amber-800 px-6 py-3 text-sm">
-        You are offline. Changes will be saved on this device and synced when you reconnect.
+        You are offline. Shortening links needs a connection to the server.
       </div>
 
       <section class="p-4 md:p-6">
