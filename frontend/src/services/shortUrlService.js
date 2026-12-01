@@ -7,6 +7,11 @@ export const shortUrlService = {
     return data
   },
 
+  async getByCode(code) {
+    const { data } = await apiClient.get(`/urls/${encodeURIComponent(code)}`)
+    return data
+  },
+
   async list() {
     const { data } = await apiClient.get('/urls')
     return data

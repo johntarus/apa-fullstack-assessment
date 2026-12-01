@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { Link2, Copy, Check, ExternalLink, LoaderCircle } from 'lucide-vue-next'
+import { Link2, Copy, Check, ExternalLink, LoaderCircle, Search } from 'lucide-vue-next'
 import { shortUrlService, toUserError } from '../services/shortUrlService'
 
 // Form state
@@ -15,6 +15,12 @@ const resultIsNew = ref(false)
 const links = ref([])
 const loadingList = ref(true)
 const listError = ref('')
+
+// Lookup state
+const lookupInput = ref('')
+const lookingUp = ref(false)
+const lookupResult = ref(null)
+const lookupError = ref('')
 
 // Which code was just copied (for the check icon)
 const copiedCode = ref(null)
@@ -55,6 +61,26 @@ async function shorten() {
     else formError.value = message
   } finally {
     submitting.value = false
+  }
+}
+
+// Accepts a bare code ("aB3xY9") or a full short URL ("http://localhost:8080/r/aB3xY9")
+async function lookup() {
+  lookupError.value = ''
+  lookupResult.value = null
+  const code = lookupInput.value.trim().replace(/\/+$/, '').split('/').pop()
+  if (!code) {
+    lookupError.value = 'Enter a short code or short link'
+    return
+  }
+
+  lookingUp.value = true
+  try {
+    lookupResult.value = await shortUrlService.getByCode(code)
+  } catch (err) {
+    lookupError.value = toUserError(err).message
+  } finally {
+    lookingUp.value = false
   }
 }
 
@@ -120,6 +146,39 @@ onMounted(loadLinks)
             {{ copiedCode === result.shortCode ? 'Copied' : 'Copy' }}
           </button>
         </div>
+      </div>
+    </form>
+
+    <!-- Lookup by code -->
+    <form @submit.prevent="lookup" class="bg-white border border-slate-200 rounded-xl p-5 space-y-3" novalidate>
+      <label for="code" class="block text-sm font-medium text-slate-700">Look up a short link</label>
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <input
+          id="code"
+          v-model="lookupInput"
+          type="text"
+          placeholder="aB3xY9 or http://localhost:8080/r/aB3xY9"
+          class="flex-1 min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          :disabled="lookingUp"
+        />
+        <button
+          type="submit"
+          class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+          :disabled="lookingUp"
+        >
+          <LoaderCircle v-if="lookingUp" class="animate-spin" :size="16" />
+          <Search v-else :size="16" />
+          {{ lookingUp ? 'Looking up...' : 'Look up' }}
+        </button>
+      </div>
+      <p v-if="lookupError" class="text-sm text-red-600">{{ lookupError }}</p>
+
+      <div v-if="lookupResult" class="rounded-lg bg-slate-50 border border-slate-200 p-3 text-sm space-y-1">
+        <a :href="lookupResult.shortUrl" target="_blank" rel="noopener" class="inline-flex items-center gap-1 font-medium text-blue-700 hover:underline">
+          {{ lookupResult.shortUrl }} <ExternalLink :size="14" />
+        </a>
+        <p class="text-slate-600 break-all">Redirects to: {{ lookupResult.originalUrl }}</p>
+        <p class="text-xs text-slate-400">Created {{ formatDate(lookupResult.createdAt) }}</p>
       </div>
     </form>
 

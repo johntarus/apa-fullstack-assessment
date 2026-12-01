@@ -135,6 +135,17 @@ class ShortUrlServiceTest {
     }
 
     @Test
+    void findByCode_existingCode_returnsLink() {
+        when(repository.findByShortCode("abc123")).thenReturn(Optional.of(persisted(URL, "abc123")));
+
+        var link = service.findByCode("abc123");
+
+        assertThat(link.shortCode()).isEqualTo("abc123");
+        assertThat(link.originalUrl()).isEqualTo(URL);
+        assertThat(link.shortUrl()).isEqualTo(BASE_URL + "/abc123");
+    }
+
+    @Test
     void findByCode_unknownCode_throwsNotFound() {
         when(repository.findByShortCode("nope12")).thenReturn(Optional.empty());
 
